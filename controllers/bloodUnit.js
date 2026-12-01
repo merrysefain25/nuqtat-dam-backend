@@ -37,11 +37,19 @@ const normalizeValue = (value) => {
 // Mark Expired Blood Units
 // ======================================================
 
+// A blood unit stays usable through its whole expiration day:
+// it only becomes Expired after that day has fully passed.
+const endOfDay = (date) => {
+  const d = new Date(date);
+  d.setHours(23, 59, 59, 999);
+  return d;
+};
+
 const updateExpiredStatus = async (bloodUnit) => {
   if (
     bloodUnit.status !== "Released" &&
     bloodUnit.status !== "Expired" &&
-    new Date() >= new Date(bloodUnit.expirationDate)
+    endOfDay(bloodUnit.expirationDate) < new Date()
   ) {
     bloodUnit.status = "Expired";
     bloodUnit.releasedBy = null;
@@ -721,7 +729,7 @@ exports.releaseBloodUnit = async (req, res, next) => {
     // --------------------------------------------------
 
     if (
-      new Date() >= new Date(bloodUnit.expirationDate)
+      endOfDay(bloodUnit.expirationDate) < new Date()
     ) {
       bloodUnit.status = "Expired";
       bloodUnit.releasedBy = null;
