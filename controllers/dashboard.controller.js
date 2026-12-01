@@ -11,10 +11,14 @@ const BloodRequest = require("../models/bloodRequests");
 exports.getDashboardSummary = async (req, res, next) => {
   try {
     // Keep unit statuses accurate before counting.
+    // A unit stays Available through its whole expiration day:
+    // expire only units whose expiration date is before today.
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
     await BloodUnit.updateMany(
       {
         status: { $in: ["Available", "Reserved"] },
-        expirationDate: { $lte: new Date() },
+        expirationDate: { $lt: startOfToday },
       },
       {
         $set: {
